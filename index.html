@@ -1,0 +1,1373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BIOSCOPE Cineplex — Star Cineplex BD Style Mock</title>
+  <style>
+    :root {
+      --bg: #08090c;
+      --surface: #12141a;
+      --surface-2: #1a1d26;
+      --border: #2a2f3d;
+      --text: #f5f6f8;
+      --muted: #9aa3b2;
+      --accent: #e50914;
+      --accent-hover: #ff1e29;
+      --gold: #f5c518;
+      --teal: #14b8a6;
+      --blue: #3b82f6;
+      --amber: #f59e0b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      min-height: 100vh;
+    }
+
+    /* Navbar */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      background: rgba(8, 9, 12, 0.94);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+    }
+    .brand-mark {
+      background: var(--accent);
+      color: #fff;
+      font-weight: 900;
+      letter-spacing: 1.5px;
+      padding: 5px 11px;
+      border-radius: 6px;
+      font-size: 1rem;
+    }
+    .brand-sub {
+      color: var(--muted);
+      font-size: 0.72rem;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 7px 13px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: 0.15s;
+    }
+    .btn:hover { background: #242936; }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-gold { background: var(--gold); border-color: var(--gold); color: #000; font-weight: 800; }
+    .btn-sm { padding: 5px 9px; font-size: 0.74rem; }
+
+    /* Hero Banner */
+    .hero {
+      max-width: 1320px;
+      margin: 18px auto 0;
+      padding: 0 18px;
+    }
+    .hero-box {
+      border-radius: 14px;
+      overflow: hidden;
+      background:
+        linear-gradient(90deg, rgba(8,9,12,0.94) 0%, rgba(8,9,12,0.68) 55%, rgba(229,9,20,0.22) 100%),
+        radial-gradient(circle at 80% 30%, #3b0d12, #0d1017 70%);
+      border: 1px solid var(--border);
+      padding: 36px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    .hero-eyebrow {
+      color: var(--gold);
+      font-size: 0.75rem;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    .hero h1 { font-size: clamp(1.6rem, 3.2vw, 2.5rem); margin-bottom: 10px; line-height: 1.15; }
+    .hero p { color: #cdd3de; max-width: 560px; font-size: 0.92rem; line-height: 1.5; margin-bottom: 16px; }
+    .hero-badges { display: flex; gap: 8px; flex-wrap: wrap; }
+    .pill-info {
+      font-size: 0.72rem;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.14);
+      padding: 5px 10px;
+      border-radius: 999px;
+      color: #e5e7eb;
+    }
+
+    /* Views */
+    .view { display: none; max-width: 1320px; margin: 0 auto; padding: 18px; }
+    .view.active { display: block; }
+
+    /* Filters */
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .tabs { display: flex; gap: 7px; flex-wrap: wrap; }
+    .tab {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .search-input, .input, select, textarea {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 7px;
+      padding: 8px 11px;
+      font-size: 0.85rem;
+      outline: none;
+    }
+    .search-input:focus, .input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+
+    /* Movie Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.16s, border-color 0.16s;
+    }
+    .card:hover { transform: translateY(-3px); border-color: #42495d; }
+    .poster-box {
+      position: relative;
+      aspect-ratio: 2 / 3;
+      background: #171a22;
+      overflow: hidden;
+    }
+    .poster-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .badge-tl {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-size: 0.65rem;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+    }
+    .badge-soon { background: var(--amber); color: #000; }
+    .badge-ott { background: var(--teal); color: #000; }
+    .badge-hall { background: var(--accent); color: #fff; }
+    .badge-br {
+      position: absolute;
+      bottom: 8px;
+      right: 8px;
+      background: rgba(0,0,0,0.8);
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 7px;
+      border-radius: 4px;
+    }
+    .badge-br span { color: var(--gold); }
+    .card-body { padding: 11px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+    .card-title { font-size: 0.92rem; font-weight: 700; line-height: 1.25; }
+    .card-meta { font-size: 0.74rem; color: var(--muted); }
+    .card-actions { margin-top: auto; padding-top: 6px; display: flex; gap: 6px; }
+
+    /* Cards / Panels */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+    .panel h2 { font-size: 1.1rem; margin-bottom: 6px; }
+    .panel-sub { font-size: 0.8rem; color: var(--muted); margin-bottom: 14px; }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .field label {
+      display: block;
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+    .field .input, .field select, .field textarea { width: 100%; }
+
+    /* Timeline */
+    .timeline-item {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--blue);
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .timeline-item.senior { border-left-color: var(--gold); }
+    .rank-tag {
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 4px;
+      background: rgba(59,130,246,0.2);
+      color: #93c5fd;
+    }
+    .rank-tag.senior { background: rgba(245,197,24,0.2); color: var(--gold); }
+    .cap-pill {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #0f3a2e;
+      color: #6ee7b7;
+      border: 1px solid #10b981;
+    }
+    .cap-pill.full { background: #3f1515; color: #fca5a5; border-color: #ef4444; }
+    .family-note {
+      margin-top: 5px;
+      font-size: 0.76rem;
+      color: #fde68a;
+      background: rgba(245,158,11,0.12);
+      border: 1px solid rgba(245,158,11,0.3);
+      padding: 4px 8px;
+      border-radius: 5px;
+      display: inline-block;
+    }
+
+    /* Stats */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .stat {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+    }
+    .stat .lbl { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+    .stat .val { font-size: 1.5rem; font-weight: 800; color: var(--gold); margin-top: 4px; }
+
+    /* Admin table */
+    .admin-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .admin-row:last-child { border-bottom: none; }
+
+    /* Modals */
+    .backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.8);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      max-width: 540px;
+      width: 100%;
+      max-height: 92vh;
+      overflow-y: auto;
+      padding: 20px;
+      position: relative;
+    }
+    .close-x {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      cursor: pointer;
+      font-size: 1.1rem;
+    }
+    .demo-creds {
+      background: var(--surface-2);
+      border: 1px dashed #3e465c;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.76rem;
+      color: #cbd5e1;
+      margin-top: 12px;
+      line-height: 1.5;
+    }
+    .alert-box {
+      padding: 9px 11px;
+      border-radius: 7px;
+      font-size: 0.78rem;
+      margin-bottom: 10px;
+      line-height: 1.4;
+    }
+    .alert-warn { background: rgba(245,158,11,0.14); border: 1px solid var(--amber); color: #fde68a; }
+    .alert-ok { background: rgba(16,185,129,0.14); border: 1px solid #10b981; color: #a7f3d0; }
+    .alert-err { background: rgba(229,9,20,0.16); border: 1px solid var(--accent); color: #fecaca; }
+    .arch-note {
+      background: rgba(59,130,246,0.1);
+      border: 1px solid rgba(59,130,246,0.35);
+      border-radius: 8px;
+      padding: 10px 13px;
+      font-size: 0.78rem;
+      color: #bfdbfe;
+      margin-bottom: 14px;
+      line-height: 1.45;
+    }
+    .footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.74rem;
+      padding: 28px 16px 36px;
+      border-top: 1px solid var(--border);
+      margin-top: 30px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="nav-inner">
+      <div class="brand" onclick="navigate('home')">
+        <div class="brand-mark">BIOSCOPE</div>
+        <div>
+          <div style="font-weight:800; font-size:0.88rem; line-height:1;">CINEPLEX BD</div>
+          <div class="brand-sub">Officers' Hall & Archive</div>
+        </div>
+      </div>
+
+      <div class="nav-links" id="navLinks"></div>
+    </div>
+  </header>
+
+  <!-- PUBLIC HOMEPAGE / MOVIE ARCHIVE -->
+  <section class="hero" id="heroSection">
+    <div class="hero-box">
+      <div>
+        <div class="hero-eyebrow">Now Showing • Coming Soon • OTT Archive</div>
+        <h1>BIOSCOPE Cineplex</h1>
+        <p>
+          Browse the complete movie archive inspired by Star Cineplex BD. Sign in with your officer account to book shows (up to <strong>20 per show</strong>), check the live senior-officer timeline, and add family notes.
+        </p>
+        <div class="hero-badges">
+          <span class="pill-info">Max 20 Bookings / Show</span>
+          <span class="pill-info">No Seat Selection</span>
+          <span class="pill-info">45-Day Coming Soon Rule</span>
+          <span class="pill-info">Firebase Auth Ready</span>
+        </div>
+      </div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <button class="btn btn-primary" onclick="navigate('timeline')">View Show Timeline</button>
+        <button class="btn" onclick="openLoginModal()">Unified Login</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOME VIEW -->
+  <main class="view active" id="view-home">
+    <div class="section-head">
+      <div class="tabs" id="filterTabs">
+        <button class="tab active" data-filter="all">All Archive</button>
+        <button class="tab" data-filter="hall">Hall Releases</button>
+        <button class="tab" data-filter="soon">Coming Soon (≤45 Days)</button>
+        <button class="tab" data-filter="ott">OTT Movies</button>
+      </div>
+      <input type="text" id="homeSearch" class="search-input" placeholder="Search movies..." style="min-width:220px;" />
+    </div>
+    <div class="grid" id="movieGrid"></div>
+  </main>
+
+  <!-- LIVE TIMELINE VIEW (Everyone can see what senior officers are watching) -->
+  <section class="view" id="view-timeline">
+    <div class="panel">
+      <div class="section-head" style="margin-bottom:6px;">
+        <h2>Live Show Timeline & Family Notes</h2>
+        <button class="btn btn-sm" onclick="navigate('home')">← Back to Movies</button>
+      </div>
+      <p class="panel-sub">
+        Everyone can see which movie is booked for each date/time slot, whether a senior officer is watching, and any family-member comments before considering an override. Each show supports up to <strong>20 officers</strong> (no seat selection).
+      </p>
+      <div id="timelineContainer"></div>
+    </div>
+  </section>
+
+  <!-- OFFICER / USER DASHBOARD -->
+  <section class="view" id="view-user">
+    <div class="panel">
+      <div class="section-head" style="margin-bottom:6px;">
+        <h2 id="userDashTitle">Officer Dashboard</h2>
+        <button class="btn btn-sm" onclick="navigate('home')">Browse Archive & Book</button>
+      </div>
+      <p class="panel-sub" id="userDashSub"></p>
+      <div id="userNotifsBox" style="margin-bottom:14px;"></div>
+      <div id="userBookingsList"></div>
+    </div>
+  </section>
+
+  <!-- ADMIN DASHBOARD -->
+  <section class="view" id="view-admin">
+    <div class="arch-note">
+      <strong>Mock Security Note (For Final Build):</strong> This single-file prototype simulates unified login and role-based redirects using <code>localStorage</code>. When you connect <strong>Firebase Auth + Firestore</strong> in production, verify passwords and enforce <code>role === 'admin'</code> and senior-officer override rules inside <strong>Firestore Security Rules / Cloud Functions</strong> so nobody can exploit the HTML to reach your server.
+    </div>
+
+    <div class="stats">
+      <div class="stat"><div class="lbl">Archive Movies</div><div class="val" id="stTotal">0</div></div>
+      <div class="stat"><div class="lbl">Hall Releases</div><div class="val" id="stHall">0</div></div>
+      <div class="stat"><div class="lbl">OTT Movies</div><div class="val" id="stOtt">0</div></div>
+      <div class="stat"><div class="lbl">Coming Soon (≤45d)</div><div class="val" id="stSoon">0</div></div>
+      <div class="stat"><div class="lbl">Total Bookings</div><div class="val" id="stBookings">0</div></div>
+    </div>
+
+    <!-- Add Movie Form -->
+    <div class="panel">
+      <h2>Add New Movie to Front Page</h2>
+      <p class="panel-sub">Enter details manually or fetch metadata from OMDb API (optional — works offline too). Check the box if it is an OTT movie; otherwise it is treated as a Hall Release and follows the 45-day Coming Soon rule.</p>
+
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+        <input type="text" id="omdbQuery" class="input" placeholder="Movie title to fetch from OMDb..." style="flex:1; min-width:200px;" />
+        <input type="text" id="omdbKeyInput" class="input" value="2a2502" placeholder="OMDb API Key" style="width:140px;" />
+        <button class="btn btn-gold" id="fetchOmdbBtn">Fetch from OMDb</button>
+      </div>
+
+      <div class="form-grid">
+        <div class="field"><label>Movie Title *</label><input class="input" id="mTitle" placeholder="e.g. Dune: Part Three" /></div>
+        <div class="field"><label>Genre</label><input class="input" id="mGenre" placeholder="Sci-Fi, Action" /></div>
+        <div class="field"><label>Release Date *</label><input class="input" type="date" id="mRelease" /></div>
+        <div class="field"><label>IMDb Rating</label><input class="input" id="mRating" placeholder="8.4" /></div>
+        <div class="field"><label>Runtime</label><input class="input" id="mRuntime" placeholder="148 min" /></div>
+        <div class="field"><label>Poster URL (Optional)</label><input class="input" id="mPoster" placeholder="https://..." /></div>
+      </div>
+      <div class="field" style="margin-bottom:10px;">
+        <label>Synopsis / Plot</label>
+        <textarea class="input" id="mPlot" rows="2" placeholder="Short summary of the movie..."></textarea>
+      </div>
+      <label style="display:inline-flex; align-items:center; gap:8px; font-size:0.84rem; margin-bottom:14px; cursor:pointer;">
+        <input type="checkbox" id="mIsOtt" />
+        <span>This is an <strong>OTT Movie</strong> (unchecked = Hall Release)</span>
+      </label>
+      <div>
+        <button class="btn btn-primary" id="addMovieBtn">+ Add Movie to Catalogue</button>
+      </div>
+    </div>
+
+    <!-- Manage / Deduct Movies -->
+    <div class="panel">
+      <h2>Manage / Deduct Front-Page Movies</h2>
+      <p class="panel-sub">Remove any movie from the front-page archive or inspect its OTT / Coming Soon status.</p>
+      <div id="adminMovieTable"></div>
+    </div>
+
+    <!-- Manage Bookings -->
+    <div class="panel">
+      <div class="section-head" style="margin-bottom:8px;">
+        <h2>All Officer Bookings & Overrides</h2>
+        <button class="btn btn-sm" id="adminClearBookings">Clear All</button>
+      </div>
+      <div id="adminBookingsTable"></div>
+    </div>
+  </section>
+
+  <!-- UNIFIED LOGIN MODAL (Same page for everyone, redirects by role) -->
+  <div class="backdrop" id="loginModal">
+    <div class="modal" style="max-width:420px;">
+      <button class="close-x" onclick="closeModal('loginModal')">&times;</button>
+      <h2 style="margin-bottom:6px;">Unified Login</h2>
+      <p class="panel-sub" style="margin-bottom:12px;">
+        Same login for everyone. You will be redirected automatically to the <strong>User</strong> or <strong>Admin</strong> page based on your account.
+      </p>
+      <div id="loginError" class="alert-box alert-err" style="display:none;"></div>
+      <div class="field" style="margin-bottom:10px;">
+        <label>Email / Service ID</label>
+        <input class="input" id="loginEmail" placeholder="e.g. admin@bioscope.bd" />
+      </div>
+      <div class="field" style="margin-bottom:14px;">
+        <label>Password</label>
+        <input class="input" type="password" id="loginPass" placeholder="Enter password" />
+      </div>
+      <button class="btn btn-primary" style="width:100%; justify-content:center;" id="loginSubmitBtn">Sign In</button>
+
+      <div class="demo-creds">
+        <strong>Mock Demo Accounts (Firebase Auth simulation):</strong><br/>
+        • <strong>Admin:</strong> <code>admin@bioscope.bd</code> / <code>admin123</code> → Admin Panel<br/>
+        • <strong>Senior Officer:</strong> <code>ltcol@bioscope.bd</code> / <code>1234</code> (Lt Col Rahman, Priority 7)<br/>
+        • <strong>Junior Officer:</strong> <code>capt@bioscope.bd</code> / <code>1234</code> (Capt Hasan, Priority 5)
+      </div>
+    </div>
+  </div>
+
+  <!-- BOOKING MODAL -->
+  <div class="backdrop" id="bookModal">
+    <div class="modal">
+      <button class="close-x" onclick="closeModal('bookModal')">&times;</button>
+      <h2 id="bkTitle" style="margin-bottom:4px; padding-right:28px;"></h2>
+      <div id="bkMeta" style="font-size:0.78rem; color:var(--muted); margin-bottom:12px;"></div>
+
+      <div id="bkAlert" class="alert-box" style="display:none;"></div>
+
+      <div id="joinSameMovieBox" style="display:none; margin-bottom:10px; padding:10px; border-radius:8px; background:var(--surface-2); border:1px solid var(--border);">
+        <div style="font-size:0.78rem; font-weight:700; margin-bottom:6px;">Same Movie Already Scheduled — Choose Option:</div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-sm btn-gold" id="modeJoinBtn">Join Existing Show Time</button>
+          <button type="button" class="btn btn-sm" id="modeNewBtn">Book Separate Time (Runtime + 30m Rule)</button>
+        </div>
+        <div id="joinSlotsList" style="margin-top:8px; display:flex; gap:6px; flex-wrap:wrap;"></div>
+      </div>
+
+      <div class="form-grid">
+        <div class="field">
+          <label>Show Date *</label>
+          <input class="input" type="date" id="bkDate" />
+        </div>
+        <div class="field">
+          <label>Preferred Show Time *</label>
+          <input class="input" type="time" id="bkTime" value="07:30" />
+        </div>
+      </div>
+
+      <div id="overrideInspectBox" style="display:none; margin-bottom:12px; padding:12px; border-radius:8px; background:rgba(245,158,11,0.12); border:1px solid #f59e0b;">
+        <div style="font-size:0.8rem; font-weight:800; color:#fde68a; margin-bottom:6px;">
+          ⚠ Existing Hall Bookings Before Override
+        </div>
+        <div id="overrideInspectSummary" style="font-size:0.76rem; color:#fef3c7; margin-bottom:8px;"></div>
+        <div id="overrideInspectList" style="display:flex; flex-direction:column; gap:6px;"></div>
+      </div>
+
+      <div class="form-grid" style="margin-bottom:12px;">
+        <div class="field">
+          <label>Seats Required (1–20) *</label>
+          <input class="input" type="number" id="bkSeats" min="1" max="20" value="1" />
+        </div>
+        <div class="field">
+          <label>Comment / Family Note (visible to other officers)</label>
+          <textarea class="input" id="bkComment" rows="2" placeholder="e.g. Coming with wife and 2 kids — please inform before overriding."></textarea>
+        </div>
+      </div>
+
+      <div style="font-size:0.75rem; color:var(--muted); margin-bottom:10px;">
+        Note: Specific seat numbers are not selectable. Total capacity is <strong>20 seats</strong> per show slot.
+      </div>
+
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;">
+        <button class="btn btn-primary" id="bkSubmitBtn">Confirm Booking</button>
+        <button class="btn" onclick="closeModal('bookModal')">Cancel</button>
+      </div>
+
+      <div style="border-top:1px solid var(--border); padding-top:10px;">
+        <div style="font-size:0.74rem; color:var(--muted); font-weight:700; text-transform:uppercase; margin-bottom:6px;">
+          Existing Bookings on This Date
+        </div>
+        <div id="bkSlotPreview" style="font-size:0.78rem;"></div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    BIOSCOPE Cineplex BD • Mock Prototype for Firebase Auth + Firestore Architecture
+  </footer>
+
+  <script>
+    // Mock Users (Replace with Firebase Auth + Firestore user roles in production)
+    const USERS = [
+      { email: "admin@bioscope.bd", pass: "admin123", name: "Cinema Admin", role: "admin", rankLabel: "Admin", rankLevel: 99 },
+      { email: "ltcol@bioscope.bd", pass: "1234", name: "Lt Col Rahman", role: "user", rankLabel: "Lieutenant Colonel", rankLevel: 7 },
+      { email: "capt@bioscope.bd", pass: "1234", name: "Capt Hasan", role: "user", rankLabel: "Captain", rankLevel: 5 }
+    ];
+
+    const DEFAULT_MOVIES = [
+      {
+        id: "m1", title: "Avengers: Doomsday", genre: "Sci-Fi, Action",
+        releaseDate: "2026-12-18", rating: "8.8", runtime: "180 min", runtimeMin: 180, isOtt: false, poster: "",
+        plot: "Earth's mightiest heroes face their greatest multiversal threat yet."
+      },
+      {
+        id: "m2", title: "Dune: Part Three", genre: "Sci-Fi, Drama",
+        releaseDate: "2026-12-18", rating: "8.6", runtime: "162 min", runtimeMin: 162, isOtt: false, poster: "",
+        plot: "Paul Atreides confronts the consequences of his rule across Arrakis."
+      },
+      {
+        id: "m3", title: "Project Hail Mary", genre: "Sci-Fi, Thriller",
+        releaseDate: "2026-03-20", rating: "8.2", runtime: "120 min", runtimeMin: 120, isOtt: false, poster: "",
+        plot: "A lone astronaut awakens on a mission to save humanity from extinction."
+      },
+      {
+        id: "m4", title: "The Rip", genre: "Action, Crime",
+        releaseDate: "2026-06-15", rating: "7.5", runtime: "118 min", runtimeMin: 118, isOtt: true, poster: "",
+        plot: "A tense thriller about a Miami police unit uncovering a massive hidden stash."
+      },
+      {
+        id: "m5", title: "Peaky Blinders: The Immortal Man", genre: "Crime, Drama",
+        releaseDate: "2026-08-10", rating: "8.4", runtime: "136 min", runtimeMin: 136, isOtt: true, poster: "",
+        plot: "Tommy Shelby returns for one final reckoning during wartime."
+      },
+      {
+        id: "m6", title: "Toy Story 5", genre: "Animation, Family",
+        releaseDate: "2026-06-19", rating: "7.9", runtime: "105 min", runtimeMin: 105, isOtt: false, poster: "",
+        plot: "Woody, Buzz, and the gang face a new era of modern play."
+      }
+    ];
+
+    const DEFAULT_BOOKINGS = [
+      {
+        id: "b1", movieId: "m1", movieTitle: "Avengers: Doomsday",
+        date: "2026-12-26", time: "07:30", runtimeMin: 180, bufferMin: 30,
+        seats: 4,
+        officerEmail: "ltcol@bioscope.bd", officerName: "Lt Col Rahman",
+        rankLabel: "Lieutenant Colonel", rankLevel: 7,
+        comment: "Coming with wife and 2 kids.",
+        overridden: null, createdAt: "2026-12-25 14:20"
+      },
+      {
+        id: "b2", movieId: "m1", movieTitle: "Avengers: Doomsday",
+        date: "2026-12-26", time: "07:30", runtimeMin: 180, bufferMin: 30,
+        seats: 2,
+        officerEmail: "capt@bioscope.bd", officerName: "Capt Hasan",
+        rankLabel: "Captain", rankLevel: 5,
+        comment: "Coming with spouse.",
+        overridden: null, createdAt: "2026-12-25 15:10"
+      }
+    ];
+
+    const LS_MOVIES = "bio_mock_movies_v1";
+    const LS_BOOKINGS = "bio_mock_bookings_v1";
+    const LS_USER = "bio_mock_session_v1";
+    const LS_NOTIFS = "bio_mock_notifs_v1";
+    const MAX_PER_SHOW = 20;
+    const TURNAROUND_BUFFER_MIN = 30;
+    let selectedBookingMode = "new"; // "new" | "join"
+
+    function parseRuntimeMin(movie) {
+      if (movie && Number.isFinite(Number(movie.runtimeMin)) && Number(movie.runtimeMin) > 0) {
+        return Number(movie.runtimeMin);
+      }
+      const match = String(movie?.runtime || "").match(/(\d+)/);
+      return match ? Number(match[1]) : 120;
+    }
+
+    function timeToMin(hhmm) {
+      const [h, m] = String(hhmm || "00:00").split(":").map(Number);
+      if (Number.isNaN(h) || Number.isNaN(m)) return 0;
+      return h * 60 + m;
+    }
+
+    function minToHrs(mins) {
+      const wrapped = ((mins % 1440) + 1440) % 1440;
+      const h = String(Math.floor(wrapped / 60)).padStart(2, "0");
+      const m = String(wrapped % 60).padStart(2, "0");
+      return `${h}${m} hrs`;
+    }
+
+    function getBookingWindow(booking) {
+      const startMin = timeToMin(booking.time);
+      const runtimeMin = Number(booking.runtimeMin) || 120;
+      const bufferMin = Number(booking.bufferMin) ?? TURNAROUND_BUFFER_MIN;
+      const blockedUntilMin = startMin + runtimeMin + bufferMin;
+      return { startMin, runtimeMin, bufferMin, blockedUntilMin };
+    }
+
+    function getSeatCount(list) {
+      return (list || []).reduce((sum, b) => sum + (Number(b.seats) || 1), 0);
+    }
+
+    function getHallConflicts(date, startTime, candidateRuntimeMin) {
+      const candStart = timeToMin(startTime);
+      const candBlockedUntil = candStart + candidateRuntimeMin + TURNAROUND_BUFFER_MIN;
+      const dayBookings = bookings.filter(b => b.date === date);
+      const conflicts = [];
+
+      for (const b of dayBookings) {
+        const w = getBookingWindow(b);
+        const overlaps = candStart < w.blockedUntilMin && candBlockedUntil > w.startMin;
+        if (overlaps) {
+          conflicts.push({ booking: b, window: w });
+        }
+      }
+      return conflicts;
+    }
+
+    function checkHallConflict(date, startTime, candidateMovieId, candidateRuntimeMin) {
+      const conflicts = getHallConflicts(date, startTime, candidateRuntimeMin);
+      if (!conflicts.length) return null;
+      // Return highest-ranked conflicting booking as primary
+      conflicts.sort((a, b) => b.booking.rankLevel - a.booking.rankLevel);
+      return conflicts[0];
+    }
+
+    let movies = JSON.parse(localStorage.getItem(LS_MOVIES) || "null") || DEFAULT_MOVIES;
+    let bookings = JSON.parse(localStorage.getItem(LS_BOOKINGS) || "null") || DEFAULT_BOOKINGS;
+    let currentUser = JSON.parse(localStorage.getItem(LS_USER) || "null");
+    let notifications = JSON.parse(localStorage.getItem(LS_NOTIFS) || "[]");
+    let activeFilter = "all";
+    let bookingMovieId = null;
+
+    function saveData() {
+      localStorage.setItem(LS_MOVIES, JSON.stringify(movies));
+      localStorage.setItem(LS_BOOKINGS, JSON.stringify(bookings));
+      localStorage.setItem(LS_NOTIFS, JSON.stringify(notifications));
+    }
+
+    function isComingSoon(movie) {
+      if (movie.isOtt || !movie.releaseDate) return false;
+      const diffDays = (Date.now() - Date.parse(movie.releaseDate)) / (1000 * 60 * 60 * 24);
+      return diffDays >= -30 && diffDays <= 45;
+    }
+
+    function fallbackPoster(title, isOtt) {
+      const c1 = isOtt ? "#0f3d3e" : "#3b0d12";
+      const c2 = "#0d1017";
+      const words = title.split(" ").slice(0, 4);
+      const lines = words.map((w, i) => `<text x="150" y="${210 + i * 32}" text-anchor="middle" fill="#fff" font-family="Arial,sans-serif" font-weight="800" font-size="24">${esc(w)}</text>`).join("");
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 450">
+        <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></linearGradient></defs>
+        <rect width="300" height="450" fill="url(#g)"/>
+        ${lines}
+        <text x="150" y="405" text-anchor="middle" fill="#9aa3b2" font-family="Arial,sans-serif" font-size="11" letter-spacing="2">BIOSCOPE BD</text>
+      </svg>`;
+      return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+    }
+
+    function esc(s) {
+      return String(s || "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+
+    function renderNav() {
+      const nav = document.getElementById("navLinks");
+      let html = `
+        <button class="btn btn-sm" onclick="navigate('home')">Movies</button>
+        <button class="btn btn-sm" onclick="navigate('timeline')">Timeline (${bookings.length})</button>
+      `;
+      if (!currentUser) {
+        html += `<button class="btn btn-primary btn-sm" onclick="openLoginModal()">Login</button>`;
+      } else if (currentUser.role === "admin") {
+        html += `
+          <button class="btn btn-gold btn-sm" onclick="navigate('admin')">Admin Panel</button>
+          <button class="btn btn-sm" onclick="logout()">Logout</button>
+        `;
+      } else {
+        const unread = notifications.filter(n => n.toEmail === currentUser.email && !n.read).length;
+        html += `
+          <button class="btn btn-sm" onclick="navigate('user')">${esc(currentUser.name)}${unread ? ` <span style="background:var(--accent);color:#fff;padding:1px 6px;border-radius:999px;font-size:0.68rem;">${unread}</span>` : ""}</button>
+          <button class="btn btn-sm" onclick="logout()">Logout</button>
+        `;
+      }
+      nav.innerHTML = html;
+    }
+
+    function navigate(view) {
+      if (view === "admin" && (!currentUser || currentUser.role !== "admin")) {
+        openLoginModal();
+        return;
+      }
+      if (view === "user" && !currentUser) {
+        openLoginModal();
+        return;
+      }
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      document.getElementById("view-" + view).classList.add("active");
+      document.getElementById("heroSection").style.display = view === "home" ? "block" : "none";
+      if (view === "home") renderMovies();
+      if (view === "timeline") renderTimeline();
+      if (view === "user") renderUserDash();
+      if (view === "admin") renderAdmin();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function openLoginModal() {
+      document.getElementById("loginError").style.display = "none";
+      document.getElementById("loginModal").classList.add("open");
+    }
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("open");
+    }
+    function logout() {
+      currentUser = null;
+      localStorage.removeItem(LS_USER);
+      renderNav();
+      navigate("home");
+    }
+
+    document.getElementById("loginSubmitBtn").addEventListener("click", () => {
+      const email = document.getElementById("loginEmail").value.trim().toLowerCase();
+      const pass = document.getElementById("loginPass").value;
+      const err = document.getElementById("loginError");
+      const found = USERS.find(u => u.email === email && u.pass === pass);
+      if (!found) {
+        err.style.display = "block";
+        err.textContent = "Invalid email or password. Use one of the demo accounts below.";
+        return;
+      }
+      currentUser = { ...found };
+      localStorage.setItem(LS_USER, JSON.stringify(currentUser));
+      closeModal("loginModal");
+      renderNav();
+      if (found.role === "admin") navigate("admin");
+      else navigate("user");
+    });
+
+    // Home Movie Grid
+    function renderMovies() {
+      const q = (document.getElementById("homeSearch").value || "").toLowerCase();
+      const list = movies.filter(m => {
+        if (q && !m.title.toLowerCase().includes(q) && !(m.genre || "").toLowerCase().includes(q)) return false;
+        if (activeFilter === "hall") return !m.isOtt;
+        if (activeFilter === "ott") return m.isOtt;
+        if (activeFilter === "soon") return isComingSoon(m);
+        return true;
+      });
+      const grid = document.getElementById("movieGrid");
+      if (!list.length) {
+        grid.innerHTML = `<div style="grid-column:1/-1; color:var(--muted); padding:32px; text-align:center;">No movies found.</div>`;
+        return;
+      }
+      grid.innerHTML = list.map(m => {
+        const soon = isComingSoon(m);
+        const badge = m.isOtt
+          ? `<div class="badge-tl badge-ott">OTT Movie</div>`
+          : soon
+            ? `<div class="badge-tl badge-soon">Coming Soon</div>`
+            : `<div class="badge-tl badge-hall">Hall Release</div>`;
+        const poster = m.poster || fallbackPoster(m.title, m.isOtt);
+        return `
+          <div class="card">
+            <div class="poster-box">
+              <img src="${esc(poster)}" alt="${esc(m.title)}" onerror="this.onerror=null;this.src='${fallbackPoster(m.title, m.isOtt)}'"/>
+              ${badge}
+              <div class="badge-br"><span>★</span> ${esc(m.rating || "N/A")}</div>
+            </div>
+            <div class="card-body">
+              <div class="card-title">${esc(m.title)}</div>
+              <div class="card-meta">${esc(m.genre)} • ${esc(m.releaseDate || "TBA")}</div>
+              <div class="card-actions">
+                <button class="btn btn-primary btn-sm" style="flex:1; justify-content:center;" onclick="tryBookMovie('${m.id}')">Book Show</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    document.querySelectorAll("#filterTabs .tab").forEach(tab => {
+      tab.addEventListener("click", () => {
+        document.querySelectorAll("#filterTabs .tab").forEach(t => t.classList.remove("active"));
+        tab.classList.add("active");
+        activeFilter = tab.dataset.filter;
+        renderMovies();
+      });
+    });
+    document.getElementById("homeSearch").addEventListener("input", renderMovies);
+
+    // Force Login when trying to book
+    function tryBookMovie(movieId) {
+      if (!currentUser) {
+        alert("Please log in to book a show.");
+        openLoginModal();
+        return;
+      }
+      const m = movies.find(x => x.id === movieId);
+      if (!m) return;
+      bookingMovieId = movieId;
+      document.getElementById("bkTitle").textContent = m.title;
+      document.getElementById("bkMeta").textContent = `${m.isOtt ? "OTT Movie" : (isComingSoon(m) ? "Coming Soon (≤45 days)" : "Hall Release")} • ${m.genre} • ${m.runtime || "TBA"}`;
+      if (!document.getElementById("bkDate").value) {
+        document.getElementById("bkDate").value = "2026-12-26";
+      }
+      const curDate = document.getElementById("bkDate").value;
+      const hasSame = bookings.some(b => b.date === curDate && b.movieId === movieId);
+      selectedBookingMode = hasSame ? "join" : "new";
+      document.getElementById("bkComment").value = "";
+      updateBookingPreview();
+      document.getElementById("bookModal").classList.add("open");
+    }
+
+    function getSlotBookings(date, time) {
+      return bookings.filter(b => b.date === date && b.time === time);
+    }
+
+    function renderSameMovieJoinOptions(date) {
+      const box = document.getElementById("joinSameMovieBox");
+      const slotsEl = document.getElementById("joinSlotsList");
+      const sameSlots = bookings.filter(b => b.date === date && b.movieId === bookingMovieId);
+      if (!sameSlots.length) {
+        box.style.display = "none";
+        selectedBookingMode = "new";
+        return;
+      }
+      box.style.display = "block";
+      const uniqueTimes = [...new Set(sameSlots.map(b => b.time))];
+      slotsEl.innerHTML = uniqueTimes.map(t => {
+        const slotList = getSlotBookings(date, t);
+        const seatsUsed = getSeatCount(slotList);
+        const active = selectedBookingMode === "join" && document.getElementById("bkTime").value === t;
+        return `<button type="button" class="btn btn-sm ${active ? "btn-primary" : ""}" onclick="pickJoinTime('${t}')">Join ${t} (${seatsUsed}/${MAX_PER_SHOW} seats)</button>`;
+      }).join("");
+    }
+
+    function pickJoinTime(t) {
+      selectedBookingMode = "join";
+      document.getElementById("bkTime").value = t;
+      updateBookingPreview();
+    }
+
+    document.getElementById("modeJoinBtn").addEventListener("click", () => {
+      const date = document.getElementById("bkDate").value;
+      const sameSlots = bookings.filter(b => b.date === date && b.movieId === bookingMovieId);
+      if (sameSlots.length) {
+        selectedBookingMode = "join";
+        document.getElementById("bkTime").value = sameSlots[0].time;
+      }
+      updateBookingPreview();
+    });
+
+    document.getElementById("modeNewBtn").addEventListener("click", () => {
+      selectedBookingMode = "new";
+      updateBookingPreview();
+    });
+
+    function updateBookingPreview() {
+      const date = document.getElementById("bkDate").value;
+      const time = document.getElementById("bkTime").value;
+      const seatsReq = Math.max(1, Math.min(MAX_PER_SHOW, Number(document.getElementById("bkSeats").value) || 1));
+      const alertBox = document.getElementById("bkAlert");
+      const inspectBox = document.getElementById("overrideInspectBox");
+      const inspectSummary = document.getElementById("overrideInspectSummary");
+      const inspectList = document.getElementById("overrideInspectList");
+      const btn = document.getElementById("bkSubmitBtn");
+      const movie = movies.find(x => x.id === bookingMovieId);
+      const runtimeMin = parseRuntimeMin(movie);
+
+      inspectBox.style.display = "none";
+      renderSameMovieJoinOptions(date);
+
+      const sameSlot = getSlotBookings(date, time).filter(b => b.movieId === bookingMovieId);
+      const isJoiningExisting = selectedBookingMode === "join" && sameSlot.length > 0;
+
+      alertBox.style.display = "block";
+      if (isJoiningExisting) {
+        const usedSeats = getSeatCount(sameSlot);
+        const remaining = MAX_PER_SHOW - usedSeats;
+        if (usedSeats + seatsReq > MAX_PER_SHOW) {
+          alertBox.className = "alert-box alert-err";
+          alertBox.textContent = `Not enough seats: requesting ${seatsReq} seat(s), but only ${Math.max(0, remaining)}/${MAX_PER_SHOW} remain for "${movie.title}" at ${time}.`;
+          btn.disabled = true;
+        } else {
+          alertBox.className = "alert-box alert-ok";
+          alertBox.textContent = `Joining existing "${movie.title}" show on ${date} at ${time}. Currently ${usedSeats}/${MAX_PER_SHOW} seats booked — adding ${seatsReq} seat(s) (${usedSeats + seatsReq}/${MAX_PER_SHOW}).`;
+          btn.disabled = false;
+          btn.textContent = `Join Show (${seatsReq} Seat${seatsReq > 1 ? "s" : ""})`;
+        }
+      } else {
+        const conflicts = getHallConflicts(date, time, runtimeMin);
+        if (conflicts.length) {
+          conflicts.sort((a, b) => b.booking.rankLevel - a.booking.rankLevel);
+          const b = conflicts[0].booking;
+          const w = conflicts[0].window;
+          const conflictBookings = conflicts.map(c => c.booking);
+          const totalConflictSeats = getSeatCount(conflictBookings);
+          const highestRank = Math.max(...conflictBookings.map(x => x.rankLevel));
+
+          const latestBeforeStartMin = w.startMin - (runtimeMin + TURNAROUND_BUFFER_MIN);
+          const beforeHint = latestBeforeStartMin >= 0
+            ? `before ${minToHrs(latestBeforeStartMin)}`
+            : "earlier on another day";
+          const afterHint = `after ${minToHrs(w.blockedUntilMin)}`;
+          const baseMsg = `Hall unavailable: "${b.movieTitle}" (${w.runtimeMin}m + ${w.bufferMin}m buffer) is booked at ${b.time.replace(":","")} hrs, blocking hall until ${minToHrs(w.blockedUntilMin)}. For "${movie.title}" (${runtimeMin}m + 30m), book ${beforeHint} or ${afterHint}.`;
+
+          if (currentUser.rankLevel > highestRank || currentUser.role === "admin") {
+            alertBox.className = "alert-box alert-warn";
+            alertBox.textContent = `${baseMsg} As a senior officer, review the affected bookings below before confirming override.`;
+            inspectBox.style.display = "block";
+            inspectSummary.innerHTML = `<strong>${conflictBookings.length}</strong> hall booking(s) • <strong>${totalConflictSeats} / ${MAX_PER_SHOW}</strong> seat(s) reserved will be overridden:`;
+            inspectList.innerHTML = conflictBookings.map(cb => `
+              <div style="padding:7px 9px; border-radius:6px; background:rgba(0,0,0,0.35); border:1px solid rgba(245,158,11,0.35); font-size:0.75rem;">
+                <div><strong>${esc(cb.officerName)}</strong> (${esc(cb.rankLabel)}) • <strong>${Number(cb.seats) || 1} seat(s)</strong> • ${esc(cb.movieTitle)} at ${esc(cb.time.replace(":",""))} hrs</div>
+                <div style="color:#fde68a; margin-top:2px;">Comment: ${cb.comment ? esc(cb.comment) : "No comment provided"}</div>
+              </div>
+            `).join("");
+            btn.disabled = false;
+            btn.textContent = `Override & Book (${seatsReq} Seat${seatsReq > 1 ? "s" : ""})`;
+          } else {
+            alertBox.className = "alert-box alert-err";
+            alertBox.textContent = `${baseMsg} Only a senior officer can override.`;
+            btn.disabled = true;
+          }
+        } else {
+          const endBlocked = minToHrs(timeToMin(time) + runtimeMin + TURNAROUND_BUFFER_MIN);
+          alertBox.className = "alert-box alert-ok";
+          alertBox.textContent = `Hall available (${runtimeMin}m + ${TURNAROUND_BUFFER_MIN}m buffer; hall blocked until ${endBlocked}). Booking ${seatsReq}/${MAX_PER_SHOW} seats for this new show.`;
+          btn.disabled = false;
+          btn.textContent = `Confirm Booking (${seatsReq} Seat${seatsReq > 1 ? "s" : ""})`;
+        }
+      }
+
+      const dayList = bookings.filter(b => b.date === date).sort((a, b) => a.time.localeCompare(b.time));
+      document.getElementById("bkSlotPreview").innerHTML = dayList.length
+        ? dayList.map(b => {
+            const w = getBookingWindow(b);
+            return `<div style="margin-bottom:6px; padding:6px 8px; background:var(--surface-2); border-radius:6px;">
+              <strong>${esc(b.time.replace(":",""))} hrs</strong> — ${esc(b.movieTitle)} (${w.runtimeMin}m + ${w.bufferMin}m → blocked until <strong>${minToHrs(w.blockedUntilMin)}</strong>) • ${esc(b.officerName)} (${esc(b.rankLabel)}) • <strong>${Number(b.seats) || 1} seat(s)</strong>
+              ${b.comment ? `<div style="color:#fde68a; font-size:0.72rem;">Family/Note: ${esc(b.comment)}</div>` : ""}
+            </div>`;
+          }).join("")
+        : `<span style="color:var(--muted);">No bookings on ${esc(date)} yet.</span>`;
+    }
+
+    document.getElementById("bkDate").addEventListener("change", updateBookingPreview);
+    document.getElementById("bkTime").addEventListener("change", updateBookingPreview);
+    document.getElementById("bkSeats").addEventListener("input", updateBookingPreview);
+
+    document.getElementById("bkSubmitBtn").addEventListener("click", () => {
+      if (!currentUser || !bookingMovieId) return;
+      const m = movies.find(x => x.id === bookingMovieId);
+      const date = document.getElementById("bkDate").value;
+      const time = document.getElementById("bkTime").value;
+      const comment = document.getElementById("bkComment").value.trim();
+      const seatsReq = Math.max(1, Math.min(MAX_PER_SHOW, Number(document.getElementById("bkSeats").value) || 1));
+      if (!date || !time) return;
+
+      const runtimeMin = parseRuntimeMin(m);
+      const sameSlot = getSlotBookings(date, time).filter(b => b.movieId === m.id);
+      const isJoiningExisting = selectedBookingMode === "join" && sameSlot.length > 0;
+      let overridden = null;
+
+      if (isJoiningExisting) {
+        const usedSeats = getSeatCount(sameSlot);
+        if (usedSeats + seatsReq > MAX_PER_SHOW) {
+          alert(`Not enough seats remaining (${MAX_PER_SHOW - usedSeats} left).`);
+          return;
+        }
+      } else {
+        const conflicts = getHallConflicts(date, time, runtimeMin);
+        if (conflicts.length) {
+          const conflictBookings = conflicts.map(c => c.booking);
+          const highestRank = Math.max(...conflictBookings.map(x => x.rankLevel));
+          if (currentUser.rankLevel <= highestRank && currentUser.role !== "admin") {
+            alert("Hall is blocked by runtime + 30m buffer. Only a senior officer can override this showtime.");
+            return;
+          }
+          const conflictIds = new Set(conflictBookings.map(x => x.id));
+          overridden = conflictBookings.map(x => `${x.officerName} (${Number(x.seats) || 1} seats) — ${x.movieTitle}`).join("; ");
+          // Queue simulated email notifications for each displaced junior officer
+          conflictBookings.forEach(cb => {
+            notifications.unshift({
+              id: "n" + Date.now() + Math.random().toString(36).slice(2, 6),
+              toEmail: cb.officerEmail,
+              toName: cb.officerName,
+              movieId: cb.movieId,
+              movieTitle: cb.movieTitle,
+              seats: Number(cb.seats) || 1,
+              oldDate: cb.date,
+              oldTime: cb.time,
+              overriddenBy: `${currentUser.name} (${currentUser.rankLabel})`,
+              newMovieTitle: m.title,
+              newDate: date,
+              newTime: time,
+              sentAt: new Date().toLocaleString(),
+              read: false
+            });
+          });
+          bookings = bookings.filter(x => !conflictIds.has(x.id));
+        }
+      }
+
+      bookings.push({
+        id: "b" + Date.now(),
+        movieId: m.id,
+        movieTitle: m.title,
+        date, time,
+        runtimeMin,
+        bufferMin: TURNAROUND_BUFFER_MIN,
+        seats: seatsReq,
+        officerEmail: currentUser.email,
+        officerName: currentUser.name,
+        rankLabel: currentUser.rankLabel,
+        rankLevel: currentUser.rankLevel,
+        comment,
+        overridden,
+        createdAt: new Date().toLocaleString()
+      });
+      saveData();
+      renderNav();
+      closeModal("bookModal");
+      alert(overridden
+        ? `Override confirmed! Replaced ${overridden} on ${date} at ${time}. Mail notification sent to the affected officer(s) to choose another slot.`
+        : `Booked "${m.title}" for ${date} at ${time}.`
+      );
+      navigate("timeline");
+    });
+
+    // Timeline (visible to all)
+    function renderTimeline() {
+      const box = document.getElementById("timelineContainer");
+      if (!bookings.length) {
+        box.innerHTML = `<div style="color:var(--muted); padding:20px 0;">No shows booked yet.</div>`;
+        return;
+      }
+      const sorted = [...bookings].sort((a, b) => a.date.localeCompare(b.date) || a.time.localeCompare(b.time) || b.rankLevel - a.rankLevel);
+      box.innerHTML = sorted.map(b => {
+        const usedSeats = getSeatCount(getSlotBookings(b.date, b.time));
+        return `
+          <div class="timeline-item ${b.rankLevel >= 7 ? "senior" : ""}">
+            <div>
+              <div style="font-size:0.95rem; font-weight:700;">
+                ${esc(b.movieTitle)}
+                <span style="color:var(--muted); font-weight:500;"> • ${esc(b.date)} at ${esc(b.time.replace(":",""))} hrs (hall blocked until ${minToHrs(getBookingWindow(b).blockedUntilMin)})</span>
+              </div>
+              <div style="margin-top:4px; font-size:0.8rem; color:#cdd3de;">
+                Booked by <strong>${esc(b.officerName)}</strong>
+                <span class="rank-tag ${b.rankLevel >= 7 ? "senior" : ""}">${esc(b.rankLabel)} (P${b.rankLevel})</span>
+                • <strong>${Number(b.seats) || 1} seat(s)</strong>
+              </div>
+              ${b.comment ? `<div class="family-note">Comment: ${esc(b.comment)}</div>` : ""}
+              ${b.overridden ? `<div style="margin-top:4px; font-size:0.72rem; color:#f59e0b;">⚡ Overrode: ${esc(b.overridden)}</div>` : ""}
+            </div>
+            <div style="text-align:right;">
+              <span class="cap-pill ${usedSeats >= MAX_PER_SHOW ? "full" : ""}">${usedSeats} / ${MAX_PER_SHOW} Seats</span>
+              <div style="font-size:0.7rem; color:var(--muted); margin-top:5px;">${esc(b.createdAt)}</div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // User Dashboard
+    function rescheduleFromNotif(notifId, movieId, seats) {
+      const n = notifications.find(x => x.id === notifId);
+      if (n) {
+        n.read = true;
+        saveData();
+        renderNav();
+      }
+      tryBookMovie(movieId);
+      const seatsEl = document.getElementById("bkSeats");
+      if (seatsEl && seats) seatsEl.value = seats;
+      updateBookingPreview();
+    }
+
+    function dismissNotif(notifId) {
+      notifications = notifications.filter(x => x.id !== notifId);
+      saveData();
+      renderNav();
+      renderUserDash();
+    }
+
+    function renderUserDash() {
+      document.getElementById("userDashTitle").textContent = `${currentUser.name} (${currentUser.rankLabel})`;
+      document.getElementById("userDashSub").textContent = `Priority Level: ${currentUser.rankLevel} • Your advance show bookings and mail notifications are listed below.`;
+
+      const myNotifs = notifications.filter(n => n.toEmail === currentUser.email);
+      const notifsBox = document.getElementById("userNotifsBox");
+      if (myNotifs.length) {
+        notifsBox.innerHTML = myNotifs.map(n => `
+          <div style="margin-bottom:10px; padding:12px 14px; border-radius:8px; background:rgba(245,158,11,0.12); border:1px solid var(--amber);">
+            <div style="font-size:0.78rem; font-weight:800; color:#fde68a; margin-bottom:4px;">
+              ✉ Mail Notification Sent to ${esc(n.toEmail)} • ${esc(n.sentAt)}
+            </div>
+            <div style="font-size:0.84rem; color:#fef3c7; line-height:1.45; margin-bottom:8px;">
+              Your booking for <strong>${esc(n.movieTitle)}</strong> (${n.seats} seat(s)) on <strong>${esc(n.oldDate)}</strong> at <strong>${esc(n.oldTime.replace(":",""))} hrs</strong> was overridden by <strong>${esc(n.overriddenBy)}</strong> (${esc(n.newMovieTitle)} at ${esc(n.newTime.replace(":",""))} hrs). Please choose another available slot.
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="btn btn-gold btn-sm" onclick="rescheduleFromNotif('${n.id}', '${n.movieId}', ${n.seats})">Choose Another Slot</button>
+              <button class="btn btn-sm" onclick="dismissNotif('${n.id}')">Dismiss</button>
+            </div>
+          </div>
+        `).join("");
+      } else {
+        notifsBox.innerHTML = "";
+      }
+
+      const mine = bookings.filter(b => b.officerEmail === currentUser.email);
+      const box = document.getElementById("userBookingsList");
+      if (!mine.length) {
+        box.innerHTML = `<div style="color:var(--muted); padding:14px 0;">You have no bookings yet. Browse the archive to book a show.</div>`;
+        return;
+      }
+      box.innerHTML = mine.map(b => `
+        <div class="timeline-item ${b.rankLevel >= 7 ? "senior" : ""}">
+          <div>
+            <strong>${esc(b.movieTitle)}</strong> — ${esc(b.date)} at ${esc(b.time)} • <strong>${Number(b.seats) || 1} seat(s)</strong>
+            ${b.comment ? `<div class="family-note">${esc(b.comment)}</div>` : ""}
+          </div>
+          <button class="btn btn-sm" onclick="cancelBooking('${b.id}')">Cancel</button>
+        </div>
+      `).join("");
+    }
+
+    function cancelBooking(id) {
+      bookings = bookings.filter(b => b.id !== id);
+      saveData();
+      renderNav();
+      if (currentUser?.role === "admin") renderAdmin();
+      else renderUserDash();
+    }
+
+    // Admin Panel
+    function renderAdmin() {
+      document.getElementById("stTotal").textContent = movies.length;
+      document.getElementById("stHall").textContent = movies.filter(m => !m.isOtt).length;
+      document.getElementById("stOtt").textContent = movies.filter(m => m.isOtt).length;
+      document.getElementById("stSoon").textContent = movies.filter(m => isComingSoon(m)).length;
+      document.getElementById("stBookings").textContent = bookings.length;
+
+      document.getElementById("adminMovieTable").innerHTML = movies.map(m => `
+        <div class="admin-row">
+          <div>
+            <strong>${esc(m.title)}</strong>
+            <span style="color:var(--muted); font-size:0.78rem;"> • ${esc(m.genre)} • ${esc(m.releaseDate || "TBA")}</span>
+            ${m.isOtt ? `<span class="rank-tag" style="background:rgba(20,184,166,0.2); color:#5eead4;">OTT</span>` : ""}
+            ${isComingSoon(m) ? `<span class="rank-tag senior">Coming Soon ≤45d</span>` : ""}
+          </div>
+          <button class="btn btn-sm" onclick="deductMovie('${m.id}')">Remove / Deduct</button>
+        </div>
+      `).join("");
+
+      document.getElementById("adminBookingsTable").innerHTML = bookings.length
+        ? bookings.map(b => `
+          <div class="admin-row">
+            <div>
+              <strong>${esc(b.movieTitle)}</strong> (${esc(b.date)} ${esc(b.time)}) — ${esc(b.officerName)} [${esc(b.rankLabel)}] • <strong>${Number(b.seats) || 1} seat(s)</strong>
+              ${b.comment ? `<span style="color:#fde68a; font-size:0.76rem;"> • "${esc(b.comment)}"</span>` : ""}
+            </div>
+            <button class="btn btn-sm" onclick="cancelBooking('${b.id}')">Delete</button>
+          </div>
+        `).join("")
+        : `<div style="color:var(--muted); font-size:0.84rem;">No bookings yet.</div>`;
+    }
+
+    function deductMovie(id) {
+      movies = movies.filter(m => m.id !== id);
+      saveData();
+      renderAdmin();
+    }
+
+    document.getElementById("addMovieBtn").addEventListener("click", () => {
+      const title = document.getElementById("mTitle").value.trim();
+      if (!title) { alert("Movie title is required."); return; }
+      movies.unshift({
+        id: "m" + Date.now(),
+        title,
+        genre: document.getElementById("mGenre").value.trim() || "Drama",
+        releaseDate: document.getElementById("mRelease").value || "2026-12-25",
+        rating: document.getElementById("mRating").value.trim() || "N/A",
+        runtime: document.getElementById("mRuntime").value.trim() || "120 min",
+        runtimeMin: Number((document.getElementById("mRuntime").value.match(/(\d+)/) || [0, 120])[1]) || 120,
+        poster: document.getElementById("mPoster").value.trim(),
+        plot: document.getElementById("mPlot").value.trim(),
+        isOtt: document.getElementById("mIsOtt").checked
+      });
+      saveData();
+      ["mTitle","mGenre","mRelease","mRating","mRuntime","mPoster","mPlot"].forEach(id => document.getElementById(id).value = "");
+      document.getElementById("mIsOtt").checked = false;
+      renderAdmin();
+      alert(`Added "${title}" to the front-page archive.`);
+    });
+
+    document.getElementById("fetchOmdbBtn").addEventListener("click", async () => {
+      const q = document.getElementById("omdbQuery").value.trim();
+      const key = document.getElementById("omdbKeyInput").value.trim();
+      if (!q || !key) { alert("Enter a movie title and OMDb API key."); return; }
+      try {
+        const res = await fetch(`https://www.omdbapi.com/?apikey=${encodeURIComponent(key)}&t=${encodeURIComponent(q)}`);
+        const data = await res.json();
+        if (data.Response !== "True") { alert(data.Error || "Movie not found."); return; }
+        document.getElementById("mTitle").value = data.Title || q;
+        document.getElementById("mGenre").value = data.Genre || "";
+        document.getElementById("mRating").value = data.imdbRating || "";
+        document.getElementById("mRuntime").value = data.Runtime || "";
+        document.getElementById("mPoster").value = data.Poster && data.Poster !== "N/A" ? data.Poster : "";
+        document.getElementById("mPlot").value = data.Plot && data.Plot !== "N/A" ? data.Plot : "";
+        if (data.Released && data.Released !== "N/A") {
+          const d = new Date(data.Released);
+          if (!Number.isNaN(d.getTime())) document.getElementById("mRelease").value = d.toISOString().split("T")[0];
+        }
+      } catch (e) {
+        alert("Could not reach OMDb API. You can still enter details manually.");
+      }
+    });
+
+    document.getElementById("adminClearBookings").addEventListener("click", () => {
+      if (confirm("Clear all bookings?")) {
+        bookings = [];
+        saveData();
+        renderNav();
+        renderAdmin();
+      }
+    });
+
+    // Init
+    renderNav();
+    renderMovies();
+  </script>
+</body>
+</html>
