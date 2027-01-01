@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BIOSCOPE Cineplex — Officers' Hall</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <header>
+    <div class="nav-inner">
+      <div class="brand" id="brandHomeBtn">
+        <div class="brand-mark">BIOSCOPE</div>
+        <div>
+          <div class="brand-title">CINEPLEX BD</div>
+          <div class="brand-sub">Officers' Hall & Archive</div>
+        </div>
+      </div>
+      <div class="nav-links" id="navLinks"></div>
+    </div>
+  </header>
+
+  <section class="hero" id="heroSection">
+    <div class="hero-box">
+      <div>
+        <div class="hero-eyebrow">Now Showing • Coming Soon • OTT Archive</div>
+        <h1>BIOSCOPE Cineplex</h1>
+        <p>
+          Browse the movie archive, sign in with your officer account to book shows (up to <strong>20 seats per show</strong>), check the live senior-officer timeline, and leave family notes.
+        </p>
+        <div class="hero-badges">
+          <span class="pill-info">Max 20 Seats / Show</span>
+          <span class="pill-info">Midnight-Safe Buffer</span>
+          <span class="pill-info">Soft-Delete Audit Log</span>
+          <span class="pill-info">Firebase + GitHub Pages</span>
+        </div>
+      </div>
+      <div class="hero-actions">
+        <button class="btn btn-primary" id="heroTimelineBtn">View Show Timeline</button>
+        <button class="btn" id="heroLoginBtn">Unified Login</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOME VIEW -->
+  <main class="view active" id="view-home">
+    <div class="section-head">
+      <div class="tabs" id="filterTabs">
+        <button class="tab active" data-filter="all">All Archive</button>
+        <button class="tab" data-filter="hall">Hall Releases</button>
+        <button class="tab" data-filter="soon">Coming Soon (≤45 Days)</button>
+        <button class="tab" data-filter="ott">OTT Movies</button>
+      </div>
+      <input type="text" id="homeSearch" class="search-input" placeholder="Search movies..." />
+    </div>
+    <div class="grid" id="movieGrid"></div>
+  </main>
+
+  <!-- LIVE TIMELINE VIEW -->
+  <section class="view" id="view-timeline">
+    <div class="panel">
+      <div class="section-head">
+        <h2>Live Show Timeline & Family Notes</h2>
+        <button class="btn btn-sm" id="timelineBackBtn">← Back to Movies</button>
+      </div>
+      <p class="panel-sub">
+        All active (confirmed) bookings are displayed in military time (<strong>HHmm hrs</strong>), including senior-officer priority and family comments. Max <strong>20 seats</strong> per show.
+      </p>
+      <div id="timelineContainer"></div>
+    </div>
+  </section>
+
+  <!-- OFFICER / USER DASHBOARD -->
+  <section class="view" id="view-user">
+    <div class="panel">
+      <div class="section-head">
+        <h2 id="userDashTitle">Officer Dashboard</h2>
+        <button class="btn btn-sm" id="userBrowseBtn">Browse Archive & Book</button>
+      </div>
+      <p class="panel-sub" id="userDashSub"></p>
+      <div id="userNotifsBox"></div>
+      <div id="userBookingsList"></div>
+    </div>
+  </section>
+
+  <!-- ADMIN DASHBOARD -->
+  <section class="view" id="view-admin">
+    <div class="stats">
+      <div class="stat"><div class="lbl">Archive Movies</div><div class="val" id="stTotal">0</div></div>
+      <div class="stat"><div class="lbl">Hall Releases</div><div class="val" id="stHall">0</div></div>
+      <div class="stat"><div class="lbl">OTT Movies</div><div class="val" id="stOtt">0</div></div>
+      <div class="stat"><div class="lbl">Active Bookings</div><div class="val" id="stActiveBookings">0</div></div>
+      <div class="stat"><div class="lbl">Audit Records</div><div class="val" id="stAuditTotal">0</div></div>
+    </div>
+
+    <!-- Add Movie Form -->
+    <div class="panel">
+      <h2>Add New Movie to Front Page</h2>
+      <p class="panel-sub">Enter details manually or fetch metadata using your own OMDb API key (not stored in code).</p>
+      <div class="omdb-row">
+        <input type="text" id="omdbQuery" class="input" placeholder="Movie title to fetch from OMDb..." />
+        <input type="password" id="omdbKeyInput" class="input" placeholder="OMDb API Key (optional)" />
+        <button class="btn btn-gold" id="fetchOmdbBtn">Fetch from OMDb</button>
+      </div>
+
+      <div class="form-grid">
+        <div class="field"><label>Movie Title *</label><input class="input" id="mTitle" placeholder="e.g. Dune: Part Three" /></div>
+        <div class="field"><label>Genre</label><input class="input" id="mGenre" placeholder="Sci-Fi, Action" /></div>
+        <div class="field"><label>Release Date *</label><input class="input" type="date" id="mRelease" /></div>
+        <div class="field"><label>IMDb Rating</label><input class="input" id="mRating" placeholder="8.4" /></div>
+        <div class="field"><label>Runtime</label><input class="input" id="mRuntime" placeholder="148 min" /></div>
+        <div class="field"><label>Poster URL (Optional)</label><input class="input" id="mPoster" placeholder="https://..." /></div>
+      </div>
+      <div class="field" style="margin-bottom:10px;">
+        <label>Synopsis / Plot</label>
+        <textarea class="input" id="mPlot" rows="2" placeholder="Short summary of the movie..."></textarea>
+      </div>
+      <label class="checkbox-row">
+        <input type="checkbox" id="mIsOtt" />
+        <span>This is an <strong>OTT Movie</strong> (unchecked = Hall Release)</span>
+      </label>
+      <div>
+        <button class="btn btn-primary" id="addMovieBtn">+ Add Movie to Catalogue</button>
+      </div>
+    </div>
+
+    <!-- Manage Movies -->
+    <div class="panel">
+      <div class="section-head">
+        <h2>Manage / Remove Movies</h2>
+        <button class="btn btn-sm" id="seedMoviesBtn">Seed Sample Movies</button>
+      </div>
+      <div id="adminMovieTable"></div>
+    </div>
+
+    <!-- Manage Bookings & Audit Log -->
+    <div class="panel">
+      <h2>Bookings & Override Audit Log</h2>
+      <p class="panel-sub">Overridden and cancelled bookings remain logged with <code>status</code>, <code>updatedBy</code>, and <code>updatedAt</code>.</p>
+      <div id="adminBookingsTable"></div>
+    </div>
+  </section>
+
+  <!-- UNIFIED LOGIN MODAL -->
+  <div class="backdrop" id="loginModal">
+    <div class="modal modal-sm">
+      <button class="close-x" data-close="loginModal">&times;</button>
+      <h2>Unified Login</h2>
+      <p class="panel-sub">Sign in with your approved officer or admin Firebase account.</p>
+      <div id="loginError" class="alert-box alert-err" style="display:none;"></div>
+      <div class="field" style="margin-bottom:10px;">
+        <label>Email</label>
+        <input class="input" type="email" id="loginEmail" placeholder="officer@example.com" />
+      </div>
+      <div class="field" style="margin-bottom:14px;">
+        <label>Password</label>
+        <input class="input" type="password" id="loginPass" placeholder="Enter password" />
+      </div>
+      <button class="btn btn-primary btn-full" id="loginSubmitBtn">Sign In</button>
+      <div class="demo-creds">
+        Accounts are managed securely via <strong>Firebase Authentication</strong> and roles are stored in Firestore <code>users/{uid}</code>.
+        Admin assigns <code>role: "admin"</code> or <code>rankLevel</code> in the Firebase Console.
+      </div>
+    </div>
+  </div>
+
+  <!-- BOOKING MODAL -->
+  <div class="backdrop" id="bookModal">
+    <div class="modal">
+      <button class="close-x" data-close="bookModal">&times;</button>
+      <h2 id="bkTitle" style="padding-right:28px;"></h2>
+      <div id="bkMeta" class="panel-sub" style="margin-bottom:12px;"></div>
+
+      <div id="bkAlert" class="alert-box" style="display:none;"></div>
+
+      <div id="joinSameMovieBox" class="join-box" style="display:none;">
+        <div class="join-title">Same Movie Already Scheduled — Choose Option:</div>
+        <div class="join-actions">
+          <button type="button" class="btn btn-sm btn-gold" id="modeJoinBtn">Join Existing Show Time</button>
+          <button type="button" class="btn btn-sm" id="modeNewBtn">Book Separate Time (Runtime + 30m Rule)</button>
+        </div>
+        <div id="joinSlotsList" class="join-slots"></div>
+      </div>
+
+      <div class="form-grid">
+        <div class="field">
+          <label>Show Date *</label>
+          <input class="input" type="date" id="bkDate" />
+        </div>
+        <div class="field">
+          <label>Preferred Show Time *</label>
+          <input class="input" type="time" id="bkTime" value="19:30" />
+        </div>
+      </div>
+
+      <div id="overrideInspectBox" class="override-box" style="display:none;">
+        <div class="override-title">⚠ Existing Hall Bookings Before Override</div>
+        <div id="overrideInspectSummary" class="override-summary"></div>
+        <div id="overrideInspectList" class="override-list"></div>
+      </div>
+
+      <div class="form-grid">
+        <div class="field">
+          <label>Seats Required (1–20) *</label>
+          <input class="input" type="number" id="bkSeats" min="1" max="20" value="1" />
+        </div>
+        <div class="field">
+          <label>Comment / Family Note (visible to officers)</label>
+          <textarea class="input" id="bkComment" rows="2" placeholder="e.g. Coming with wife and 2 kids — please inform before overriding."></textarea>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn btn-primary" id="bkSubmitBtn">Confirm Booking</button>
+        <button class="btn" data-close="bookModal">Cancel</button>
+      </div>
+
+      <div class="slot-preview-wrap">
+        <div class="slot-preview-title">Active Hall Schedule</div>
+        <div id="bkSlotPreview"></div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    BIOSCOPE Cineplex BD • Modular Firebase + GitHub Pages Edition
+  </footer>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

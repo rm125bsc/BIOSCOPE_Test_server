@@ -1,0 +1,47 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    function userDoc() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+    function isAdmin() {
+      return isSignedIn() && userDoc().role == 'admin';
+    }
+
+    // Users: owner can read their profile; only Admin can assign role/rankLevel
+    match /users/{userId} {
+      allow read: if isSignedIn() && (request.auth.uid == userId || isAdmin());
+      allow write: if isAdmin();
+    }
+
+    // Movies: public read, Admin-only write
+    match /movies/{movieId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    // Bookings: public read for live timeline; signed-in officers create/update
+    match /bookings/{bookingId} {
+      allow read: if true;
+      allow create: if isSignedIn()
+        && request.resource.data.officerUid == request.auth.uid
+        && request.resource.data.seats >= 1
+        && request.resource.data.seats <= 20;
+      allow update: if isSignedIn() && (
+        resource.data.officerUid == request.auth.uid ||
+        isAdmin() ||
+        (request.resource.data.status == 'overridden' && userDoc().rankLevel > resource.data.rankLevel)
+      );
+      allow delete: if isAdmin();
+    }
+
+    // Notifications: recipient or Admin can read/update/delete; signed-in users can create on override
+    match /notifications/{notifId} {
+      allow read, update, delete: if isSignedIn() && (resource.data.toUid == request.auth.uid || isAdmin());
+      allow create: if isSignedIn();
+    }
+  }
+}
